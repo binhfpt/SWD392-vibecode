@@ -1,0 +1,163 @@
+<div *ngIf="isLoading" class="flex justify-center my-24">
+  <div class="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent"></div>
+</div>
+
+<div *ngIf="!isLoading && product" class="bg-white rounded-2xl shadow-lg p-6 lg:p-10">
+  <a routerLink="/products" class="inline-flex items-center text-sm text-gray-500 hover:text-primary mb-6 transition-colors">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+    Back to Products
+  </a>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+    <div>
+      <div class="rounded-xl overflow-hidden bg-gray-100 aspect-square mb-4 shadow-inner">
+        <img [src]="selectedImage" [alt]="product.name" class="w-full h-full object-cover">
+      </div>
+      <div class="flex gap-2 flex-wrap">
+        <img *ngFor="let img of product.images" [src]="img.imageUrl" [alt]="product.name"
+          (click)="selectImage(img.imageUrl)"
+          class="w-16 h-16 rounded-lg object-cover border-2 cursor-pointer hover:border-primary transition-colors"
+          [class.border-primary]="selectedImage === img.imageUrl"
+          [class.border-gray-200]="selectedImage !== img.imageUrl">
+      </div>
+    </div>
+
+    <div class="flex flex-col">
+      <div class="mb-2">
+        <span class="text-xs uppercase font-bold tracking-widest text-indigo-400">{{ product.brandName || 'Brand' }}</span>
+      </div>
+      <h1 class="text-3xl font-extrabold text-gray-900 mb-3">{{ product.name }}</h1>
+      <div class="text-4xl font-black text-primary mb-4">${{ getPrice() | number:'1.2-2' }}</div>
+      <p class="text-gray-500 leading-relaxed mb-6">{{ product.description }}</p>
+
+      <div *ngIf="product.variants && product.variants.length > 0" class="mb-6">
+        <p class="text-sm font-semibold text-gray-700 mb-2">Select Variant</p>
+        <div class="flex flex-wrap gap-2">
+          <button *ngFor="let v of product.variants" (click)="selectVariant(v)"
+            class="px-3 py-2 rounded-lg border-2 text-sm font-semibold transition-all"
+            [class.border-primary]="selectedVariant?.id === v.id"
+            [class.bg-indigo-50]="selectedVariant?.id === v.id"
+            [class.text-primary]="selectedVariant?.id === v.id"
+            [class.border-gray-200]="selectedVariant?.id !== v.id"
+            [class.text-gray-600]="selectedVariant?.id !== v.id">
+            {{ v.size }} {{ v.color ? '/ ' + v.color : '' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4 mb-6">
+        <p class="text-sm font-semibold text-gray-700">Quantity</p>
+        <div class="flex items-center border border-gray-300 rounded-lg overflow-hidden">
+          <button (click)="changeQty(-1)" class="px-3 py-2 bg-gray-50 hover:bg-gray-100 text-gray-700 font-bold transition-colors text-lg">−</button>
+          <span class="px-5 py-2 font-bold text-gray-900">{{ quantity }}</span>
+          <button (click)="changeQty(1)" class="px-3 py-2 bg-gray-50 hover:bg-gray-100 text-gray-700 font-bold transition-colors text-lg">+</button>
+        </div>
+      </div>
+
+      <button (click)="addToCart()"
+        class="w-full py-4 px-6 rounded-xl text-white font-bold text-base shadow-lg transition-all duration-300 flex items-center justify-center gap-2"
+        [class.bg-green-500]="addedToCart"
+        [class.bg-primary]="!addedToCart"
+        [class.hover:bg-indigo-700]="!addedToCart"
+        [class.scale-105]="addedToCart">
+        <svg *ngIf="!addedToCart" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        <svg *ngIf="addedToCart" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        {{ addedToCart ? 'Added to Cart!' : 'Add to Cart' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Reviews Section -->
+  <div class="mt-16 border-t border-gray-100 pt-10">
+    <div class="flex flex-col lg:flex-row gap-12">
+      <!-- Rating Summary & Reviews List -->
+      <div class="flex-1">
+        <h2 class="text-2xl font-black text-slate-800 mb-8 uppercase tracking-tighter">Verified Reviews</h2>
+        
+        <!-- Summary Dashboard -->
+        <div class="bg-indigo-900 text-white rounded-3xl p-8 mb-10 flex flex-col md:flex-row items-center gap-10 shadow-2xl shadow-indigo-200">
+          <div class="text-center md:border-r md:border-indigo-800 md:pr-10">
+            <div class="text-6xl font-black mb-1">{{ averageRating() | number:'1.1-1' }}</div>
+            <div class="flex justify-center text-amber-400 text-xl mb-2">
+              <span *ngFor="let s of [1,2,3,4,5]">
+                {{ s <= averageRating() ? '★' : (s - averageRating() < 1 ? '½' : '☆') }}
+              </span>
+            </div>
+            <div class="text-indigo-300 text-xs font-bold uppercase tracking-widest">Based on {{ reviews().length }} reviews</div>
+          </div>
+          <div class="flex-1 space-y-3 w-full">
+            <div *ngFor="let count of ratingDistribution(); let i = index" class="flex items-center gap-4">
+              <span class="text-xs font-bold text-indigo-300 w-12 text-right">{{ 5 - i }} Stars</span>
+              <div class="flex-1 h-2 bg-indigo-950 rounded-full overflow-hidden">
+                <div class="h-full bg-amber-400 rounded-full transition-all duration-1000" [style.width.%]="(count / reviews().length) * 100"></div>
+              </div>
+              <span class="text-xs font-bold text-indigo-200 w-8">{{ count }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-6 max-h-[600px] overflow-y-auto pr-4 custom-scrollbar">
+          <div *ngFor="let r of reviews()" class="bg-gray-50 rounded-xl p-6 border border-gray-100 transition-transform hover:translate-x-1">
+            <div class="flex justify-between items-start mb-3">
+              <div>
+                <span class="font-bold text-gray-800">{{ r.userName }}</span>
+                <div class="text-amber-500 flex gap-0.5 mt-1">
+                  <span *ngFor="let star of [1,2,3,4,5]" class="text-xs">
+                    {{ star <= r.rating ? '★' : '☆' }}
+                  </span>
+                </div>
+              </div>
+              <span class="text-xs text-gray-400 font-medium">{{ r.createdAt | date:'mediumDate' }}</span>
+            </div>
+            <p class="text-gray-600 leading-relaxed italic">"{{ r.comment }}"</p>
+          </div>
+          <div *ngIf="reviews().length === 0" class="text-center py-10 bg-gray-50 rounded-xl border-2 border-dashed border-gray-200 text-gray-400">
+            No reviews yet. Be the first to share your thoughts!
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Review Form -->
+      <div class="w-full lg:w-96">
+        <div class="bg-indigo-50 rounded-2xl p-8 border border-indigo-100 sticky top-10 shadow-sm">
+          <h3 class="text-xl font-bold text-indigo-900 mb-6">Write a Review</h3>
+          
+          <div *ngIf="authService.currentUser() as user; else guestReview" class="space-y-4">
+            <div>
+              <label class="block text-sm font-semibold text-indigo-700 mb-2">Rating</label>
+              <div class="flex gap-2">
+                <button *ngFor="let star of [1,2,3,4,5]" (click)="newReview.rating = star"
+                  class="text-2xl transition-colors focus:outline-none"
+                  [class.text-amber-500]="star <= newReview.rating"
+                  [class.text-gray-300]="star > newReview.rating">
+                  ★
+                </button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-indigo-700 mb-2">Your Thoughts</label>
+              <textarea [(ngModel)]="newReview.comment" placeholder="Share your experience with this product..."
+                class="w-full px-4 py-3 rounded-xl border border-indigo-200 focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none min-h-[120px] transition-all"></textarea>
+            </div>
+            <button (click)="submitReview()"
+              class="w-full py-4 bg-indigo-600 text-white font-black rounded-xl hover:bg-indigo-700 shadow-lg hover:shadow-xl transition-all active:scale-95">
+              Submit Feedback
+            </button>
+          </div>
+
+          <ng-template #guestReview>
+            <div class="text-center py-6">
+              <p class="text-gray-600 mb-4">You must be logged in to leave a review.</p>
+              <a routerLink="/login" class="inline-block px-6 py-2 bg-indigo-600 text-white rounded-lg font-bold">Login Now</a>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="!isLoading && !product" class="text-center py-20 text-gray-400">
+  <p class="text-xl font-medium">Product not found.</p>
+</div>
+

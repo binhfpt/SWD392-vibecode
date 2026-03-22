@@ -1,0 +1,40 @@
+<div class="bg-white">
+  <app-slider></app-slider>
+
+  <div class="max-w-2xl mx-auto lg:max-w-7xl">
+    <h2 class="text-2xl font-bold tracking-tight text-gray-900 mb-6">Trending Products</h2>
+    
+    <div *ngIf="isLoading" class="flex justify-center my-20">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+    </div>
+
+    <div *ngIf="!isLoading && products.length > 0" class="grid grid-cols-1 gap-y-10 gap-x-6 sm:grid-cols-2 lg:grid-cols-4 xl:gap-x-8">
+      <div *ngFor="let product of products" class="group relative bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-xl transition-shadow duration-300">
+        <div class="w-full min-h-[16rem] bg-gray-100 aspect-w-1 aspect-h-1 rounded-lg overflow-hidden group-hover:opacity-75 lg:h-64 lg:aspect-none">
+          <img [src]="getPrimaryImage(product)" [alt]="product.name" class="w-full h-full object-center object-cover lg:w-full lg:h-full">
+        </div>
+        <div class="mt-4 flex justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-gray-900">
+              <a [routerLink]="['/products', product.id]">
+                <span aria-hidden="true" class="absolute inset-0"></span>
+                {{ product.name }}
+              </a>
+            </h3>
+            <p class="mt-1 text-sm text-gray-500">{{ product.categoryName || 'General' }}</p>
+          </div>
+          <p class="text-sm font-bold text-primary">${{ product.basePrice | number:'1.2-2' }}</p>
+        </div>
+        <div class="mt-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+          <button class="w-full bg-indigo-50 text-primary hover:bg-primary hover:text-white border border-transparent rounded-md py-2 px-4 flex items-center justify-center text-sm font-medium transition-colors cursor-pointer z-10 relative">
+            View Details
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="!isLoading && products.length === 0" class="text-center py-20 text-gray-500">
+      No trending products available yet.
+    </div>
+  </div>
+</div>

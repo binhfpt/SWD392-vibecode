@@ -1,0 +1,6 @@
+@OSBackend_HostAddress = http://localhost:5268
+
+GET {{OSBackend_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

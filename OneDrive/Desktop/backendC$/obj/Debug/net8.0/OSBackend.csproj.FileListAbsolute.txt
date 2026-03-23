@@ -149,3 +149,4 @@ C:\Users\Admin\OneDrive\Desktop\backendC$\obj\Debug\net8.0\refint\OSBackend_v2.d
 C:\Users\Admin\OneDrive\Desktop\backendC$\obj\Debug\net8.0\OSBackend_v2.pdb
 C:\Users\Admin\OneDrive\Desktop\backendC$\obj\Debug\net8.0\OSBackend.genruntimeconfig.cache
 C:\Users\Admin\OneDrive\Desktop\backendC$\obj\Debug\net8.0\ref\OSBackend_v2.dll
+C:\Users\Admin\OneDrive\Desktop\backendC$\obj\Debug\net8.0\OSBackend.sourcelink.json

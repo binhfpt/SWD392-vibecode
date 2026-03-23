@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using OSBackend.Infrastructure.ExternalServices;
+using OSBackend.BusinessLogic.Service.ExternalServices;
 
 namespace OSBackend.Presentation.Controller
 {

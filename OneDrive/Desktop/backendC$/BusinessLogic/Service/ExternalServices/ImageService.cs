@@ -5,7 +5,7 @@ using CloudinaryDotNet.Actions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 
-namespace OSBackend.Infrastructure.ExternalServices
+namespace OSBackend.BusinessLogic.Service.ExternalServices
 {
     public class ImageService : IImageService
     {
@@ -13,7 +13,7 @@ namespace OSBackend.Infrastructure.ExternalServices
 
         public ImageService(IOptions<CloudinarySettings> config)
         {
-            var acc = new Account(
+            var acc = new CloudinaryDotNet.Account(
                 config.Value.CloudName,
                 config.Value.ApiKey,
                 config.Value.ApiSecret

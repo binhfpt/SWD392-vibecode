@@ -1,4 +1,4 @@
-namespace OSBackend.Infrastructure.ExternalServices
+namespace OSBackend.BusinessLogic.Service.ExternalServices
 {
     public class CloudinarySettings
     {

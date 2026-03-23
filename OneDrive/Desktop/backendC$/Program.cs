@@ -1,5 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using OSBackend.DataAccess.AppContext;
+using OSBackend.DataAccess.Repository;
+using OSBackend.BusinessLogic.Service.Auth;
+using OSBackend.BusinessLogic.Service.Catalog;
+using OSBackend.BusinessLogic.Service.Content;
+using OSBackend.BusinessLogic.Service.Sales;
+using OSBackend.BusinessLogic.Service.Account;
+using OSBackend.BusinessLogic.Service.ExternalServices;
+using OSBackend.DataAccess.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,25 +33,25 @@ builder.Services.AddCors(options =>
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddScoped(typeof(OSBackend.DataAccess.Repository.IGenericRepository<>), typeof(OSBackend.DataAccess.Repository.GenericRepository<>));
-builder.Services.AddScoped<OSBackend.DataAccess.Repository.IUnitOfWork, OSBackend.DataAccess.Repository.UnitOfWork>();
-builder.Services.AddScoped<OSBackend.BusinessLogic.Service.Auth.IAuthService, OSBackend.BusinessLogic.Service.Auth.AuthService>();
-builder.Services.AddScoped<OSBackend.BusinessLogic.Service.Catalog.IBrandService, OSBackend.BusinessLogic.Service.Catalog.BrandService>();
-builder.Services.AddScoped<OSBackend.BusinessLogic.Service.Catalog.IProductCategoryService, OSBackend.BusinessLogic.Service.Catalog.ProductCategoryService>();
-builder.Services.AddScoped<OSBackend.BusinessLogic.Service.Content.ISliderService, OSBackend.BusinessLogic.Service.Content.SliderService>();
-builder.Services.AddScoped<OSBackend.BusinessLogic.Service.Content.IBannerService, OSBackend.BusinessLogic.Service.Content.BannerService>();
-builder.Services.AddScoped<OSBackend.BusinessLogic.Service.Catalog.IProductService, OSBackend.BusinessLogic.Service.Catalog.ProductService>();
-builder.Services.AddScoped<OSBackend.BusinessLogic.Service.Catalog.IReviewService, OSBackend.BusinessLogic.Service.Catalog.ReviewService>();
-builder.Services.AddScoped<OSBackend.BusinessLogic.Service.Sales.ICartService, OSBackend.BusinessLogic.Service.Sales.CartService>();
-builder.Services.AddScoped<OSBackend.BusinessLogic.Service.Sales.IOrderService, OSBackend.BusinessLogic.Service.Sales.OrderService>();
-builder.Services.AddScoped<OSBackend.BusinessLogic.Service.Account.IAddressService, OSBackend.BusinessLogic.Service.Account.AddressService>();
-builder.Services.AddScoped<OSBackend.BusinessLogic.Service.Account.IWishlistService, OSBackend.BusinessLogic.Service.Account.WishlistService>();
-builder.Services.AddScoped<OSBackend.BusinessLogic.Service.Catalog.IBlogService, OSBackend.BusinessLogic.Service.Catalog.BlogService>();
-builder.Services.AddScoped<OSBackend.BusinessLogic.Service.Catalog.IPostService, OSBackend.BusinessLogic.Service.Catalog.PostService>();
-builder.Services.AddScoped<OSBackend.BusinessLogic.Service.Auth.IUserAdminService, OSBackend.BusinessLogic.Service.Auth.UserAdminService>();
-builder.Services.AddScoped<OSBackend.BusinessLogic.Service.Catalog.ISettingService, OSBackend.BusinessLogic.Service.Catalog.SettingService>();
-builder.Services.Configure<OSBackend.Infrastructure.ExternalServices.CloudinarySettings>(builder.Configuration.GetSection("CloudinarySettings"));
-builder.Services.AddScoped<OSBackend.Infrastructure.ExternalServices.IImageService, OSBackend.Infrastructure.ExternalServices.ImageService>();
+builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IBrandService, BrandService>();
+builder.Services.AddScoped<IProductCategoryService, ProductCategoryService>();
+builder.Services.AddScoped<ISliderService, SliderService>();
+builder.Services.AddScoped<IBannerService, BannerService>();
+builder.Services.AddScoped<IProductService, ProductService>();
+builder.Services.AddScoped<IReviewService, ReviewService>();
+builder.Services.AddScoped<ICartService, CartService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IAddressService, AddressService>();
+builder.Services.AddScoped<IWishlistService, WishlistService>();
+builder.Services.AddScoped<IBlogService, BlogService>();
+builder.Services.AddScoped<IPostService, PostService>();
+builder.Services.AddScoped<IUserAdminService, UserAdminService>();
+builder.Services.AddScoped<ISettingService, SettingService>();
+builder.Services.Configure<CloudinarySettings>(builder.Configuration.GetSection("CloudinarySettings"));
+builder.Services.AddScoped<IImageService, ImageService>();
 
 builder.Services.AddAuthentication(Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -69,11 +77,11 @@ if (args.Contains("seed"))
 
     // 1. Ensure Category & Brand
     var category = context.ProductCategories.FirstOrDefault(c => c.Name == "Electronics") 
-                   ?? new OSBackend.DataAccess.Models.ProductCategory { Name = "Electronics", Description = "Gadgets and devices" };
+                   ?? new ProductCategory { Name = "Electronics", Description = "Gadgets and devices" };
     if (category.Id == 0) context.ProductCategories.Add(category);
 
     var brand = context.Brands.FirstOrDefault(b => b.Name == "Samsung")
-                ?? new OSBackend.DataAccess.Models.Brand { Name = "Samsung", Description = "Leading electronics brand" };
+                ?? new Brand { Name = "Samsung", Description = "Leading electronics brand" };
     if (brand.Id == 0) context.Brands.Add(brand);
 
     context.SaveChanges();
@@ -83,7 +91,7 @@ if (args.Contains("seed"))
     var product = context.Products.FirstOrDefault(p => p.Name == productName);
     if (product == null)
     {
-        product = new OSBackend.DataAccess.Models.Product
+        product = new Product
         {
             CategoryId = category.Id,
             BrandId = brand.Id,
@@ -97,7 +105,7 @@ if (args.Contains("seed"))
         context.SaveChanges();
 
         // Add Variants
-        var variants = new List<OSBackend.DataAccess.Models.ProductVariant>
+        var variants = new List<ProductVariant>
         {
             new() { ProductId = product.Id, Sku = "S24U-256-BLK", Color = "Titanium Black", Size = "256GB", Price = 1199, CreatedAt = DateTime.UtcNow },
             new() { ProductId = product.Id, Sku = "S24U-512-GRY", Color = "Titanium Gray", Size = "512GB", Price = 1299, CreatedAt = DateTime.UtcNow },
@@ -106,7 +114,7 @@ if (args.Contains("seed"))
         context.ProductVariants.AddRange(variants);
         
         // Add Images
-        context.ProductImages.Add(new OSBackend.DataAccess.Models.ProductImage 
+        context.ProductImages.Add(new ProductImage 
         { 
             ProductId = product.Id, 
             ImageUrl = "https://images.samsung.com/is/image/samsung/p6pim/vn/2401/gallery/vn-galaxy-s24-s928-sm-s928bztqvnv-thumb-539305417", 
@@ -117,7 +125,7 @@ if (args.Contains("seed"))
     // 3. Create Users
     if (!context.Users.Any(u => u.Email == "admin@os.com"))
     {
-        context.Users.Add(new OSBackend.DataAccess.Models.User
+        context.Users.Add(new User
         {
             Name = "System Admin",
             Email = "admin@os.com",
@@ -130,7 +138,7 @@ if (args.Contains("seed"))
 
     if (!context.Users.Any(u => u.Email == "user@os.com"))
     {
-        context.Users.Add(new OSBackend.DataAccess.Models.User
+        context.Users.Add(new User
         {
             Name = "Standard User",
             Email = "user@os.com",
@@ -143,7 +151,7 @@ if (args.Contains("seed"))
 
     if (!context.Users.Any(u => u.Email == "customer@os.com"))
     {
-        context.Users.Add(new OSBackend.DataAccess.Models.User
+        context.Users.Add(new User
         {
             Name = "John Customer",
             Email = "customer@os.com",
@@ -156,13 +164,13 @@ if (args.Contains("seed"))
 
     if (!context.Blogs.Any(b => b.Title == "Tech Trends 2024"))
     {
-        var blog1 = new OSBackend.DataAccess.Models.Blog { Title = "Tech Trends 2024", IsActive = true };
+        var blog1 = new Blog { Title = "Tech Trends 2024", IsActive = true };
         context.Blogs.Add(blog1);
         context.SaveChanges();
 
         if (!context.Posts.Any(p => p.Title == "The Rise of Agentic AI"))
         {
-            context.Posts.Add(new OSBackend.DataAccess.Models.Post 
+            context.Posts.Add(new Post 
             { 
                 BlogId = blog1.Id, 
                 Title = "The Rise of Agentic AI", 
@@ -176,13 +184,13 @@ if (args.Contains("seed"))
 
     if (!context.Blogs.Any(b => b.Title == "Store Announcements"))
     {
-        var blog2 = new OSBackend.DataAccess.Models.Blog { Title = "Store Announcements", IsActive = true };
+        var blog2 = new Blog { Title = "Store Announcements", IsActive = true };
         context.Blogs.Add(blog2);
         context.SaveChanges();
 
         if (!context.Posts.Any(p => p.Title == "Grand Opening: Antigravity Store"))
         {
-            context.Posts.Add(new OSBackend.DataAccess.Models.Post 
+            context.Posts.Add(new Post 
             { 
                 BlogId = blog2.Id, 
                 Title = "Grand Opening: Antigravity Store", 
@@ -196,7 +204,7 @@ if (args.Contains("seed"))
 
     if (!context.Sliders.Any())
     {
-        context.Sliders.Add(new OSBackend.DataAccess.Models.Slider 
+        context.Sliders.Add(new Slider 
         { 
             Title = "Next-Gen Tech is Here", 
             ImageUrl = "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=1920&q=80", 
@@ -204,7 +212,7 @@ if (args.Contains("seed"))
             DisplayOrder = 1,
             IsActive = true 
         });
-        context.Sliders.Add(new OSBackend.DataAccess.Models.Slider 
+        context.Sliders.Add(new Slider 
         { 
             Title = "Summer Sale: 40% Off", 
             ImageUrl = "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1920&q=80", 
@@ -216,8 +224,8 @@ if (args.Contains("seed"))
 
     if (!context.SystemSettings.Any())
     {
-        context.SystemSettings.Add(new OSBackend.DataAccess.Models.SystemSetting { Key = "StoreName", Value = "Antigravity Store", Group = "General" });
-        context.SystemSettings.Add(new OSBackend.DataAccess.Models.SystemSetting { Key = "ContactEmail", Value = "support@antigravity.com", Group = "General" });
+        context.SystemSettings.Add(new SystemSetting { Key = "StoreName", Value = "Antigravity Store", Group = "General" });
+        context.SystemSettings.Add(new SystemSetting { Key = "ContactEmail", Value = "support@antigravity.com", Group = "General" });
     }
 
     context.SaveChanges();

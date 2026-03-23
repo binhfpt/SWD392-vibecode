@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 
-namespace OSBackend.Infrastructure.ExternalServices
+namespace OSBackend.BusinessLogic.Service.ExternalServices
 {
     public interface IImageService
     {
